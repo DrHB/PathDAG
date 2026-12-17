@@ -6,8 +6,9 @@
 - **Task**: Forward tandem mass spectrometry (MS/MS) spectrum prediction from 2D molecular graphs (`SMILES`) and small-molecule candidate ranking
 - **Parameters**: `33,466,386` (`33.47M`, fp32 inference checkpoints)
 - **Code repository**: [`https://github.com/DrHB/PathDAG`](https://github.com/DrHB/PathDAG)
+- **Manuscript (PDF)**: [`paper/PathDAG.pdf`](https://github.com/DrHB/PathDAG/blob/main/paper/PathDAG.pdf)
 - **Pretrained weights**: [`https://huggingface.co/Asimo/PathDAG`](https://huggingface.co/Asimo/PathDAG)
-- **License**: Apache-2.0
+- **License**: Apache-2.0 (code and released weights; upstream datasets remain under their respective open licenses)
 
 ### Architecture Summary
 
@@ -44,15 +45,15 @@
 
 | Simulator | Ranking rule | GPU (`ms/spec`) | Cosine (`0.01 / 0.05 Da`) | JS / Entropy | Mass Hit@1 / Hit@5 / MRR | Formula Hit@1 / Hit@5 / MRR | MCES@1 (Mass / Form.) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `GLACIER w/o CF` | Spectral entropy | 0.432 | 0.5795 / 0.6086 | 0.5424 / 0.5061 | 68.30% / 85.25% / 0.7608 | 48.14% / 77.90% / 0.6125 | 5.73 / 3.80 |
-| `GLACIER w/ CF` | Spectral entropy | 0.430 | 0.5770 / 0.6086 | 0.5370 / 0.4492 | 66.68% / 82.98% / 0.7438 | 48.94% / 77.44% / 0.6138 | 6.29 / 3.99 |
-| `GLACIER w/ CF` | `CEMix` (5-CE) | 0.430 | 0.5770 / 0.6086 | 0.5370 / 0.4492 | 67.65% / 84.03% / 0.7532 | 49.65% / 78.49% / 0.6222 | 5.89* / 3.87* |
+| `GLACIER recovery` | Spectral entropy | 0.432 | 0.5795 / 0.6086 | 0.5424 / 0.5061 | 68.30% / 85.25% / 0.7608 | 48.14% / 77.90% / 0.6125 | 5.73 / 3.80 |
+| `GLACIER CF` | Spectral entropy | 0.430 | 0.5770 / 0.6086 | 0.5370 / 0.4492 | 66.68% / 82.98% / 0.7438 | 48.94% / 77.44% / 0.6138 | 6.29 / 3.99 |
+| `GLACIER CF` | `CEMix` (5-CE) | 0.430 | 0.5770 / 0.6086 | 0.5370 / 0.4492 | 67.65% / 84.03% / 0.7532 | 49.65% / 78.49% / 0.6222 | 5.89* / 3.87* |
 | **`PathDAG v2`** | Spectral entropy | 0.656 | **0.5950 / 0.6254** | **0.5585 / 0.5237** | 70.44% / 85.98% / 0.7757 | 51.57% / 77.79% / 0.6326 | 5.18 / 3.49 |
 | **`PathDAG v2`** | `CEMix` (5-CE) | 0.656 | **0.5950 / 0.6254** | **0.5585 / 0.5237** | **70.79% / 86.67% / 0.7805** | 51.45% / 78.58% / 0.6335 | **5.08 / 3.48** |
 | **`PathDAG v2 + IsoCL`** | Spectral entropy | 0.656 | 0.5862 / 0.6164 | 0.5490 / 0.5174 | 69.80% / 85.73% / 0.7716 | 51.55% / 78.07% / 0.6328 | 5.39 / 3.51 |
 | **`PathDAG v2 + IsoCL`** | `CEMix` (5-CE) | 0.656 | 0.5862 / 0.6164 | 0.5490 / 0.5174 | 70.46% / 86.20% / 0.7773 | **51.88% / 78.59% / 0.6366** | 5.29 / **3.48** |
 
-*\*Evaluated under nominal composite scoring. Note on statistical uncertainty: under 20,000-resample paired bootstrap tests against `GLACIER w/ CF` (both entropy-only and matched `CEMix`), query-level (`n = 9,954`), molecule-clustered Mass Hit@1 (`2,394` molecules), and equal-molecule-weighted Formula Hit@1 99.9% CIs exclude zero for both `PathDAG v2` variants, whereas spectrum-weighted molecule-clustered Formula Hit@1 99.9% CIs widen across zero (`P = 0.0036` entropy-only; `P = 0.061` `PathDAG v2` and `P = 0.0194` `PathDAG v2 + IsoCL` under matched `CEMix`). Direct retrieval differences between `PathDAG v2 + IsoCL` and `PathDAG v2` under `CEMix` (`-0.32` Mass / `+0.43` Formula points) have 99.9% CIs spanning zero, accompanied by a `-0.0063` change in spectral entropy similarity.*
+*\*Evaluated under nominal composite scoring. Note on statistical uncertainty: under 20,000-resample paired bootstrap tests against `GLACIER CF` (both entropy-only and matched `CEMix`), query-level (`n = 9,954`), molecule-clustered Mass Hit@1 (`2,394` molecules), and equal-molecule-weighted Formula Hit@1 99.9% CIs exclude zero for both `PathDAG v2` variants, whereas spectrum-weighted molecule-clustered Formula Hit@1 99.9% CIs widen across zero (`P = 0.0036` entropy-only; `P = 0.061` `PathDAG v2` and `P = 0.0194` `PathDAG v2 + IsoCL` under matched `CEMix`). Direct retrieval differences between `PathDAG v2 + IsoCL` and `PathDAG v2` under `CEMix` (`-0.32` Mass / `+0.43` Formula points) have 99.9% CIs spanning zero, accompanied by a `-0.0063` change in spectral entropy similarity.*
 
 ## Checkpoints and SHA-256 Digests
 
@@ -77,4 +78,4 @@ Hosted at [`https://huggingface.co/Asimo/PathDAG`](https://huggingface.co/Asimo/
 
 ## License
 
-Apache-2.0. See [`LICENSE`](LICENSE).
+Apache-2.0 for code and released model weights (see [`LICENSE`](LICENSE)). Upstream datasets (`MassSpecGym v1.5`, `CASMI 2022`, `GNPS`, `MassBank`, `MoNA`, `COCONUT`, `ChEBI`, `LIPID MAPS`, and `PubChem`) remain subject to their respective open community licenses.
