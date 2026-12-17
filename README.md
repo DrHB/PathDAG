@@ -59,11 +59,12 @@ On larger molecules (`>35` heavy atoms, `n = 2,584`), `PathDAG v2 + IsoCL` with 
 ## Citation
 
 ```bibtex
-@article{pathdag2026,
-  title   = {PathDAG: Neural Simulation of Molecular Fragmentation over Directed Acyclic Graphs},
-  author  = {PathDAG Authors},
-  journal = {arXiv preprint},
-  year    = {2026}
+@unpublished{pathdag2026,
+  author = {Bukhari, Habib},
+  title  = {{PathDAG: Neural Simulation of Molecular Fragmentation over Directed Acyclic Graphs}},
+  year   = {2026},
+  note   = {Manuscript},
+  url    = {https://github.com/DrHB/PathDAG}
 }
 ```
 

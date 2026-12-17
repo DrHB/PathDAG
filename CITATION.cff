@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use PathDAG, please cite the accompanying manuscript."
+type: software
+title: "PathDAG"
+authors:
+  - family-names: Bukhari
+    given-names: Habib
+repository-code: "https://github.com/DrHB/PathDAG"
+preferred-citation:
+  type: unpublished
+  title: "PathDAG: Neural Simulation of Molecular Fragmentation over Directed Acyclic Graphs"
+  authors:
+    - family-names: Bukhari
+      given-names: Habib
+  year: 2026
+  notes: "Manuscript"
+  url: "https://github.com/DrHB/PathDAG"
