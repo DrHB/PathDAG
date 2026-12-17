@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pathdag"
+version = "1.0.0"
+description = "Neural simulation of tandem mass spectra over molecular fragmentation DAGs"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+keywords = [
+    "mass-spectrometry",
+    "msms",
+    "metabolomics",
+    "graph-neural-networks",
+    "spectrum-simulation",
+]
+dependencies = [
+    "torch>=2.0",
+    "numpy>=1.24",
+    "rdkit>=2023.9",
+    "huggingface_hub>=0.23",
+]
+
+[project.optional-dependencies]
+train = [
+    "pandas>=2.0",
+    "pyarrow>=14.0",
+]
+eval = [
+    "pandas>=2.0",
+    "pyarrow>=14.0",
+    "myopic-mces>=1.0",
+]
+
+[project.scripts]
+pathdag-predict = "pathdag.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
