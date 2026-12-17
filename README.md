@@ -1,6 +1,13 @@
 # PathDAG
 
-PathDAG simulates tandem mass spectra (MS/MS) from 2D molecular structures over contracted molecular cleavage directed acyclic graphs, propagating parent-to-child pathway weights with `PathFlow` and adding a 48-channel precursor-dependent neutral-loss and diagnostic-ion head. For candidate ranking, checkpoints can be fine-tuned with listwise Isomer-Contrastive Learning (`IsoCL`) and scored across five collision energies using Collision-Energy Mixture (`CEMix`) reranking.
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](pyproject.toml)
+[![PyTorch 2.2+](https://img.shields.io/badge/PyTorch-2.2%2B-EE4C2C.svg)](https://pytorch.org/)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Asimo%2FPathDAG-FFD21E.svg)](https://huggingface.co/Asimo/PathDAG)
+
+PathDAG simulates tandem mass spectra (MS/MS) from 2D molecular structures over contracted molecular cleavage directed acyclic graphs, propagating parent-to-child pathway weights with `PathFlow` and adding a 48-channel precursor-dependent neutral-loss and diagnostic-ion head. For candidate ranking, checkpoints can be fine-tuned with listwise Isomer-Contrastive Learning (`IsoCL`) and scored across five collision energies (`12, 24, 38, 55, 75 eV`) using Collision-Energy Mixture (`CEMix`) reranking.
+
+Pretrained weights are hosted on Hugging Face at [`Asimo/PathDAG`](https://huggingface.co/Asimo/PathDAG); full architecture details, training provenance, intended scope, and limitations are documented in [`MODEL_CARD.md`](MODEL_CARD.md).
 
 ## Installation
 
@@ -12,7 +19,7 @@ pip install -e .
 
 ## Quickstart
 
-Python API (downloads weights from [`Asimo/PathDAG`](https://huggingface.co/Asimo/PathDAG); run `huggingface-cli login` if accessing a private repository):
+Python API (run `huggingface-cli login` first when accessing private weights):
 
 ```python
 from pathdag import PathDAGPredictor
@@ -28,14 +35,21 @@ Command line:
 pathdag-predict --smiles "CC(=O)Oc1ccccc1C(=O)O" --ce 30 --adduct "[M+H]+" --instrument Orbitrap --variant v2-isocl
 ```
 
-## Pretrained Checkpoints
+## MassSpecGym v1.5 Comparison (`MCES >= 10`, `n = 9,954`, `|C| <= 256`)
 
-Weights trained on the MassSpecGym v1.5 simulation split (`99,341` `[M+H]+` spectra, `MCES >= 10` test split, `n = 9,954` test queries) are hosted at [`https://huggingface.co/Asimo/PathDAG`](https://huggingface.co/Asimo/PathDAG):
+All rows below are evaluated under the standardized MassSpecGym v1.5 canonical 2D candidate-pool protocol on `[M+H]+` queries (`0.01 Da` sqrt-intensity cosine and sqrt-intensity spectral entropy on reference structures; batched GPU forward latency on one NVIDIA RTX A6000 at `batch_size=128`, excluding CPU graph construction and multi-energy reranking):
 
-| Variant | File | Params | Cosine (`0.01 Da`) | Spectral entropy | Mass Hit@1 (Entropy / CEMix) | Formula Hit@1 (Entropy / CEMix) |
+| Simulator | Ranking rule | GPU (`ms/spec`) | Cosine (`0.01 Da`) | Spectral entropy | Mass Hit@1 [99.9% CI] | Formula Hit@1 [99.9% CI] |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| `v2` | `pathdag_v2.pt` | 33.47M | 0.5950 | 0.5237 | 70.44% / 70.79% | 51.57% / 51.45% |
-| `v2-isocl` | `pathdag_v2_isocl.pt` | 33.47M | 0.5862 | 0.5174 | 69.80% / 70.46% | 51.55% / 51.88% |
+| `GLACIER w/o CF` | Spectral entropy | 0.432 | 0.5795 | 0.5061 | 68.30% [66.77, 69.82] | 48.14% [46.48, 49.82] |
+| `GLACIER w/ CF` | Spectral entropy | 0.430 | 0.5770 | 0.4492 | 66.68% [65.11, 68.14] | 48.94% [47.30, 50.51] |
+| `GLACIER w/ CF` | `CEMix` (5-CE) | 0.430 | 0.5770 | 0.4492 | 67.65% [66.09, 69.18] | 49.65% [47.99, 51.22] |
+| **`PathDAG v2`** (`pathdag_v2.pt`) | Spectral entropy | 0.656 | **0.5950** | **0.5237** | 70.44% [68.98, 71.93] | 51.57% [49.85, 53.27] |
+| **`PathDAG v2`** (`pathdag_v2.pt`) | `CEMix` (5-CE) | 0.656 | **0.5950** | **0.5237** | **70.79%** [69.28, 72.30] | 51.45% [49.80, 53.11] |
+| **`PathDAG v2 + IsoCL`** (`pathdag_v2_isocl.pt`) | Spectral entropy | 0.656 | 0.5862 | 0.5174 | 69.80% [68.27, 71.30] | 51.55% [49.83, 53.14] |
+| **`PathDAG v2 + IsoCL`** (`pathdag_v2_isocl.pt`) | `CEMix` (5-CE) | 0.656 | 0.5862 | 0.5174 | 70.46% [68.99, 71.97] | **51.88%** [50.20, 53.55] |
+
+On larger molecules (`>35` heavy atoms, `n = 2,584`), `PathDAG v2 + IsoCL` with `CEMix` reaches `52.01%` Mass Hit@1 and `34.17%` Formula Hit@1 compared with `46.56% / 30.22%` (`47.14% / 30.34%` with `CEMix`) for `GLACIER w/ CF`; for historical context under the earlier MassSpecGym v1.0 protocol, published Mass / Formula Hit@1 scores were `46.64% / 31.93%` for FraGNNet, `-- / 34.03%` for MARASON, `55.32% / --` (`0.1 Da`) for MolSpecFlow, `63.95% / 44.35%` for ICEBERG 2.0 w/ CF, and `69.95% / 49.88%` for GLACIER w/ CF.
 
 ## Training and Evaluation
 
