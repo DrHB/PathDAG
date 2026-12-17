@@ -6,7 +6,7 @@
 [![Paper](https://img.shields.io/badge/Paper-PDF-B31B1B.svg)](paper/PathDAG.pdf)
 [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Asimo%2FPathDAG-FFD21E.svg)](https://huggingface.co/Asimo/PathDAG)
 
-**Paper:** [`PathDAG.pdf`](paper/PathDAG.pdf) · **Model Weights:** [`Asimo/PathDAG`](https://huggingface.co/Asimo/PathDAG) · **Companion Retrieval Pipeline:** [`DrHB/ARBITER-MS`](https://github.com/DrHB/ARBITER-MS) ([paper](https://github.com/DrHB/ARBITER-MS/blob/main/paper/ARBITER-MS.pdf), [weights](https://huggingface.co/Asimo/ARBITER-MS))
+**Paper:** [`PathDAG.pdf`](paper/PathDAG.pdf) · **Model Weights:** [`Asimo/PathDAG`](https://huggingface.co/Asimo/PathDAG) · **Companion Retrieval Pipeline:** [`DrHB/ARBITER-MS`](https://github.com/DrHB/ARBITER-MS) ([paper](https://github.com/DrHB/ARBITER-MS/blob/main/paper/ARBITER-MS.pdf), [weights](https://huggingface.co/Asimo/ARBITER-MS)) · **CASMI 2026 Solution:** [8th Place (Solo Gold)](https://github.com/DrHB/casmi26-8th-place-solution)
 
 PathDAG simulates tandem mass spectra (MS/MS) from 2D molecular structures over contracted molecular cleavage directed acyclic graphs, propagating parent-to-child pathway weights with `PathFlow` and adding a 48-channel precursor-dependent neutral-loss and diagnostic-ion head. For candidate ranking, checkpoints can be fine-tuned with listwise Isomer-Contrastive Learning (`IsoCL`) and scored across five collision energies (`12, 24, 38, 55, 75 eV`) using Collision-Energy Mixture (`CEMix`) reranking.
 
